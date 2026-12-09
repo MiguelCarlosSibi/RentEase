@@ -6,9 +6,7 @@ import com.rentease.dto.LeaseUpdateRequest;
 import com.rentease.entity.User;
 import com.rentease.service.LeaseService;
 import jakarta.validation.Valid;
-import com.rentease.util.Paging;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rentease.util.Paging;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 @RestController
@@ -33,11 +33,14 @@ public class LeaseController {
     }
 
     @GetMapping
-    public ResponseEntity<List<LeaseResponse>> list(@AuthenticationPrincipal User owner,
+    public List<LeaseResponse> list(@AuthenticationPrincipal User owner,
                                     @RequestParam(name = "status", required = false) String status,
                                     @RequestParam(name = "page", defaultValue = "0") int page,
-                                    @RequestParam(name = "size", defaultValue = "" + Paging.DEFAULT_SIZE) int size) {
-        return Paging.page(leaseService.list(owner.getId(), status), page, size);
+                                    @RequestParam(name = "size", defaultValue = "100") int size,
+                                    HttpServletResponse response) {
+        List<LeaseResponse> all = leaseService.list(owner.getId(), status);
+        response.setHeader("X-Total-Count", String.valueOf(all.size()));
+        return Paging.slice(all, page, size);
     }
 
     @GetMapping("/{id}")
