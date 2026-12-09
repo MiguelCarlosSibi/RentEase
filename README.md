@@ -95,6 +95,19 @@ To send real emails (example with Gmail):
 6. Open the same reset link again: "invalid or expired". Wait 15 minutes with a fresh link: it also expires.
 7. Request a reset link, then change your password from the Profile area: the old link stops working.
 
+## Running the backend tests
+
+Prerequisites: JDK 17 or newer. No database or API keys are needed for the tests.
+
+```bash
+cd backend
+./mvnw test          # Windows PowerShell: .\mvnw.cmd test
+```
+
+The suite checks valid requests, validation errors (400), unauthenticated requests (401),
+access to another owner's records (403/404), and external-system failures (Semaphore SMS and mail
+timeouts). All tests must pass before a branch is merged into `develop`.
+
 ## Project structure
 
 ```
