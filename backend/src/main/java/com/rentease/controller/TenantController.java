@@ -7,7 +7,9 @@ import com.rentease.dto.TenantUpdateRequest;
 import com.rentease.entity.User;
 import com.rentease.service.TenantService;
 import jakarta.validation.Valid;
+import com.rentease.util.Paging;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,9 +34,11 @@ public class TenantController {
     }
 
     @GetMapping
-    public List<TenantResponse> list(@AuthenticationPrincipal User owner,
-                                     @RequestParam(name = "search", required = false) String search) {
-        return tenantService.list(owner.getId(), search);
+    public ResponseEntity<List<TenantResponse>> list(@AuthenticationPrincipal User owner,
+                                     @RequestParam(name = "search", required = false) String search,
+                                     @RequestParam(name = "page", defaultValue = "0") int page,
+                                     @RequestParam(name = "size", defaultValue = "" + Paging.DEFAULT_SIZE) int size) {
+        return Paging.page(tenantService.list(owner.getId(), search), page, size);
     }
 
     @PostMapping
