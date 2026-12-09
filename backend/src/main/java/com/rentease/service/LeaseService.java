@@ -154,6 +154,24 @@ public class LeaseService {
         return LeaseResponse.from(lease);
     }
 
+    /** ISS-03: ends every active lease whose end date is before today and frees the places in their rooms. */
+    @Transactional
+    public int expireOverdue(LocalDate today) {
+        List<Lease> expired = leases.findExpired(LeaseStatus.ACTIVE, today);
+        for (Lease lease : expired) {
+            Room room = lease.getRoom();
+            lease.setStatus(LeaseStatus.ENDED);
+            lease.touch(room.getOwner().getId());
+            leases.save(lease);
+        }
+        leases.flush();
+        expired.stream().map(Lease::getRoom).distinct().forEach(room -> {
+            room.refreshOccupancy(leases.countForRoom(room.getId(), LeaseStatus.ACTIVE));
+            rooms.save(room);
+        });
+        return expired.size();
+    }
+
     private Lease find(Long ownerId, Long id) {
         return leases.findOneForOwner(id, ownerId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Lease not found"));

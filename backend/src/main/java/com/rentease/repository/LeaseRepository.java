@@ -39,4 +39,7 @@ public interface LeaseRepository extends JpaRepository<Lease, Long> {
     @Query("select count(l) > 0 from Lease l where l.room.id = :roomId and l.tenant.id = :tenantId and l.status = :status")
     boolean existsForRoomAndTenant(@Param("roomId") Long roomId, @Param("tenantId") Long tenantId,
                                    @Param("status") LeaseStatus status);
+
+    @Query(FETCH + "where l.status = :status and l.endDate < :today")
+    List<Lease> findExpired(@Param("status") LeaseStatus status, @Param("today") LocalDate today);
 }
