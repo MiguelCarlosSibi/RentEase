@@ -6,7 +6,9 @@ import com.rentease.dto.LeaseUpdateRequest;
 import com.rentease.entity.User;
 import com.rentease.service.LeaseService;
 import jakarta.validation.Valid;
+import com.rentease.util.Paging;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,9 +33,11 @@ public class LeaseController {
     }
 
     @GetMapping
-    public List<LeaseResponse> list(@AuthenticationPrincipal User owner,
-                                    @RequestParam(name = "status", required = false) String status) {
-        return leaseService.list(owner.getId(), status);
+    public ResponseEntity<List<LeaseResponse>> list(@AuthenticationPrincipal User owner,
+                                    @RequestParam(name = "status", required = false) String status,
+                                    @RequestParam(name = "page", defaultValue = "0") int page,
+                                    @RequestParam(name = "size", defaultValue = "" + Paging.DEFAULT_SIZE) int size) {
+        return Paging.page(leaseService.list(owner.getId(), status), page, size);
     }
 
     @GetMapping("/{id}")
