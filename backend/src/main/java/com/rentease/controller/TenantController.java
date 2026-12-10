@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rentease.util.Paging;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 @RestController
@@ -33,8 +35,13 @@ public class TenantController {
 
     @GetMapping
     public List<TenantResponse> list(@AuthenticationPrincipal User owner,
-                                     @RequestParam(name = "search", required = false) String search) {
-        return tenantService.list(owner.getId(), search);
+                                     @RequestParam(name = "search", required = false) String search,
+                                     @RequestParam(name = "page", defaultValue = "0") int page,
+                                     @RequestParam(name = "size", defaultValue = "100") int size,
+                                     HttpServletResponse response) {
+        List<TenantResponse> all = tenantService.list(owner.getId(), search);
+        response.setHeader("X-Total-Count", String.valueOf(all.size()));
+        return Paging.slice(all, page, size);
     }
 
     @PostMapping

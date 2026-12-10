@@ -15,7 +15,7 @@
     <artifactId>rentease-backend</artifactId>
     <version>0.1.0</version>
     <name>rentease-backend</name>
-    <description>RentEase - User Accounts and Authentication (Increment 1)</description>
+    <description>RentEase - boarding house rent management backend</description>
 
     <properties>
         <java.version>17</java.version>
@@ -68,6 +68,16 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

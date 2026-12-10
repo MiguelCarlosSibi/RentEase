@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rentease.util.Paging;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 @RestController
@@ -32,8 +34,13 @@ public class LeaseController {
 
     @GetMapping
     public List<LeaseResponse> list(@AuthenticationPrincipal User owner,
-                                    @RequestParam(name = "status", required = false) String status) {
-        return leaseService.list(owner.getId(), status);
+                                    @RequestParam(name = "status", required = false) String status,
+                                    @RequestParam(name = "page", defaultValue = "0") int page,
+                                    @RequestParam(name = "size", defaultValue = "100") int size,
+                                    HttpServletResponse response) {
+        List<LeaseResponse> all = leaseService.list(owner.getId(), status);
+        response.setHeader("X-Total-Count", String.valueOf(all.size()));
+        return Paging.slice(all, page, size);
     }
 
     @GetMapping("/{id}")
